@@ -62,8 +62,20 @@
       width: 100%;
       padding: 14px 20px;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
+      gap: 10px;
+    }
+
+    .sync-badge-top {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #334155;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      display: none;
     }
 
     .btn-import-top {
@@ -77,6 +89,7 @@
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(30, 64, 175, 0.25);
       transition: 0.2s;
+      margin-left: auto;
     }
     .btn-import-top:hover { background-color: var(--primary-hover); }
 
@@ -576,7 +589,7 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid #cbd5e1; }
 
-    /* Halaman Akhir Nilai Siswa */
+    /* Halaman Akhir Nilai Siswa & Kartu Bukti */
     #result-view {
       display: none;
       flex: 1;
@@ -589,7 +602,7 @@
       background: #fff;
       max-width: 560px;
       width: 100%;
-      padding: 36px 28px;
+      padding: 32px 26px;
       border-radius: 14px;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0,0,0,0.1);
@@ -598,29 +611,76 @@
     .result-card h2 {
       font-size: 26px;
       color: var(--success);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .result-card p {
-      font-size: 16px;
+      font-size: 15px;
       color: #334155;
       line-height: 1.5;
     }
     .score-display {
-      font-size: 56px;
+      font-size: 52px;
       font-weight: 800;
       color: var(--primary);
-      margin: 22px 0;
+      margin: 18px 0 14px;
       background: #eff6ff;
-      padding: 18px;
+      padding: 16px;
       border-radius: 12px;
       border: 2px dashed #93c5fd;
     }
+
+    /* Kartu Bukti Ujian (Cadangan Darurat) */
+    .proof-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      text-align: left;
+      font-size: 13px;
+    }
+    .proof-card-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .proof-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      color: #334155;
+    }
+    .proof-row strong {
+      color: #0f172a;
+      text-align: right;
+    }
+    .btn-copy-proof {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 14px;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-copy-proof:hover { background: #0369a1; }
+
     .sync-status {
       font-size: 13px;
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 8px 12px;
       border-radius: 6px;
       display: inline-block;
+      line-height: 1.4;
     }
 
     /* Admin Panel Styling */
@@ -688,6 +748,7 @@
   <!-- ==================== 1. HALAMAN AWAL ==================== -->
   <div id="login-view">
     <div class="top-bar">
+      <div id="auto-sync-indicator" class="sync-badge-top"></div>
       <button class="btn-import-top" onclick="openPasswordModal()">Import Soal</button>
     </div>
 
@@ -786,9 +847,26 @@
       <h2>Selamat!</h2>
       <p>Anda telah menyelesaikan Sumatif Akhir Semester (SAS) I. Nilai yang anda dapatkan adalah</p>
       <div class="score-display" id="final-score-text">0.00</div>
-      <div id="result-student-summary" style="font-size:14px; color:#475569; margin-bottom:12px;"></div>
+
+      <!-- Kartu Bukti Ujian (Cadangan Darurat) -->
+      <div class="proof-card" id="proof-card-box">
+        <div class="proof-card-title">
+          <span>KARTU BUKTI SELESAI UJIAN</span>
+          <span id="proof-kode" style="font-family:monospace; color:var(--primary); font-size:12px;"></span>
+        </div>
+        <div class="proof-row"><span>Nama Lengkap:</span><strong id="proof-nama">-</strong></div>
+        <div class="proof-row"><span>NISN:</span><strong id="proof-nisn">-</strong></div>
+        <div class="proof-row"><span>Mata Pelajaran:</span><strong id="proof-mapel">-</strong></div>
+        <div class="proof-row"><span>Jawaban Benar:</span><strong id="proof-benar">-</strong></div>
+        <div class="proof-row"><span>Nilai Akhir:</span><strong id="proof-nilai" style="color:var(--primary);">-</strong></div>
+        <div class="proof-row"><span>Waktu Selesai:</span><strong id="proof-waktu">-</strong></div>
+        <button type="button" class="btn-copy-proof" id="btn-copy-proof" onclick="copyProofToClipboard()">
+          📋 Salin Bukti Nilai (Untuk Kirim WA jika Sinyal Gangguan)
+        </button>
+      </div>
+
       <div id="sync-status-box"></div>
-      <div style="margin-top: 22px;">
+      <div style="margin-top: 20px;">
         <button class="btn-nav btn-lewati" onclick="backToHome()">Kembali ke Halaman Awal</button>
       </div>
     </div>
@@ -856,7 +934,7 @@
       <div class="admin-tabs">
         <button class="tab-btn active" onclick="switchAdminTab('tab-soal', this)">1. Bank Soal 9 Mapel</button>
         <button class="tab-btn" onclick="switchAdminTab('tab-setting', this)">2. Paket JSON, Logo & Google Sheets</button>
-        <button class="tab-btn" onclick="switchAdminTab('tab-nilai', this)">3. Daftar Nilai Siswa (Unduh Excel)</button>
+        <button class="tab-btn" onclick="switchAdminTab('tab-nilai', this)">3. Daftar Nilai Siswa (Backup & Excel)</button>
       </div>
 
       <!-- TAB 1: BANK SOAL 9 MAPEL -->
@@ -908,15 +986,18 @@
         </div>
       </div>
 
-      <!-- TAB 3: DAFTAR NILAI SISWA (HANYA DI KOMPUTER UTAMA / ADMIN) -->
+      <!-- TAB 3: DAFTAR NILAI SISWA (BACKUP LOKAL & SERVER) -->
       <div id="tab-nilai" class="admin-tab-content" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div>
-            <button class="btn-sm" style="background:var(--primary); padding:7px 12px;" onclick="loadAdminScores()">🔄 Tarik Data Terbaru (Server & Lokal)</button>
-            <button class="btn-sm" style="background:var(--success); padding:7px 12px;" onclick="downloadScoresExcel()">⬇ Unduh Rekap Nilai (.xlsx)</button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="btn-sm" style="background:var(--primary); padding:7px 12px;" onclick="loadAdminScores()">🔄 Tarik Data Terbaru</button>
+            <button class="btn-sm" style="background:#0284c7; padding:7px 12px;" onclick="forcePushAllLocalScores()">☁ Kirim Ulang Semua Backup Lokal ke Google Sheets</button>
+            <button class="btn-sm" style="background:var(--success); padding:7px 12px;" onclick="downloadScoresExcel()">⬇ Unduh Rekap Excel (.xlsx)</button>
           </div>
           <button class="btn-sm" style="background:var(--danger); padding:7px 12px;" onclick="clearLocalScores()">Hapus Riwayat Lokal</button>
         </div>
+
+        <div id="admin-sync-log" style="font-size:12px; color:#334155; margin-bottom:10px;"></div>
 
         <div style="overflow-x:auto; max-height:360px;">
           <table class="mapel-table">
@@ -928,6 +1009,7 @@
                 <th>Mata Pelajaran</th>
                 <th>Benar</th>
                 <th>Nilai Akhir</th>
+                <th>Status Sync</th>
               </tr>
             </thead>
             <tbody id="admin-scores-tbody"></tbody>
@@ -1017,7 +1099,7 @@
       });
     }
 
-    /* ==================== SINKRONISASI OTOMATIS BANK-SOAL.JSON ==================== */
+    /* ==================== SINKRONISASI OTOMATIS BANK-SOAL.JSON & NILAI LOKAL ==================== */
     async function loadInitialBundle() {
       await initDB();
       const savedLogo = await dbGet("settings", "schoolLogo");
@@ -1043,9 +1125,13 @@
           }
         }
       } catch (err) {}
+
+      // Jalankan sinkronisasi otomatis nilai lokal yang tertunda / riwayat sebelumnya
+      autoSyncPendingScores();
     }
 
     window.addEventListener("DOMContentLoaded", loadInitialBundle);
+    window.addEventListener("online", () => autoSyncPendingScores());
 
     /* ==================== VALIDASI LOGIN & SESI ANTI-REFRESH ==================== */
     let currentStudent = null;
@@ -1055,6 +1141,7 @@
     let doubtStatus = {};
     let timeLeftSeconds = 120 * 60;
     let timerInterval = null;
+    let lastCompletedRecord = null;
 
     async function handleLoginSubmit() {
       const nama = document.getElementById("input-nama").value.trim();
@@ -1331,7 +1418,7 @@
       }
     }
 
-    /* ==================== PENILAIAN & SELESAI UJIAN ==================== */
+    /* ==================== PENILAIAN, KARTU BUKTI & SINKRONISASI ANTI-HILANG ==================== */
     function confirmFinishExam() {
       const unansweredCount = activeQuestions.filter((_, i) => !isQuestionAnswered(i)).length;
       const msg = unansweredCount > 0
@@ -1340,90 +1427,312 @@
       if (confirm(msg)) finishExam();
     }
 
+    function generateProofCode(nisn, mapel, nilai) {
+      const raw = `${nisn}-${mapel}-${nilai}`;
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      return "SAS-" + Math.abs(hash).toString(36).toUpperCase().padStart(6, "0");
+    }
+
     async function finishExam() {
       clearInterval(timerInterval);
 
       let totalBenar = 0;
       const totalSoal = activeQuestions.length;
+      const soalDenganKunciTidakValid = [];
 
       activeQuestions.forEach((q, idx) => {
         const ans = studentAnswers[idx];
-        if (!ans) return;
+        if (ans === undefined || ans === null || ans === "") return;
 
-        if (q.type === "PG") {
-          if (String(ans).toUpperCase() === String(q.answer).toUpperCase()) totalBenar++;
-        } else if (q.type === "MCMA") {
-          const keyArr = [...q.answer].map(x => x.toUpperCase()).sort();
-          const ansArr = [...ans].map(x => x.toUpperCase()).sort();
-          if (keyArr.length === ansArr.length && keyArr.every((v, i) => v === ansArr[i])) {
+        const type = String(q.type || "PG").toUpperCase();
+        const key = q.answer;
+
+        if (type === "PG") {
+          if (typeof key === "string" && key.trim() !== "" &&
+              String(ans).trim().toUpperCase() === key.trim().toUpperCase()) {
+            totalBenar++;
+          } else if (typeof key !== "string" || key.trim() === "") {
+            soalDenganKunciTidakValid.push(idx + 1);
+          }
+        } else if (type === "MCMA") {
+          const keyArr = Array.isArray(key)
+            ? key
+            : (typeof key === "string" ? key.split(",") : []);
+          if (keyArr.length === 0 || !Array.isArray(ans)) {
+            soalDenganKunciTidakValid.push(idx + 1);
+            return;
+          }
+          const normalizedKey = keyArr.map(x => String(x).trim().toUpperCase()).filter(Boolean).sort();
+          const normalizedAns = ans.map(x => String(x).trim().toUpperCase()).filter(Boolean).sort();
+          if (normalizedKey.length === normalizedAns.length &&
+              normalizedKey.every((v, i) => v === normalizedAns[i])) totalBenar++;
+        } else if (type === "KATEGORI") {
+          const keyArr = Array.isArray(key)
+            ? key
+            : (typeof key === "string" ? key.split(",") : []);
+          if (keyArr.length === 0 || !Array.isArray(ans)) {
+            soalDenganKunciTidakValid.push(idx + 1);
+            return;
+          }
+          const normalizedKey = keyArr.map(x => String(x).trim().toUpperCase());
+          if (ans.length === normalizedKey.length &&
+              normalizedKey.every((v, i) => String(ans[i] || "").trim().toUpperCase() === v)) {
             totalBenar++;
           }
-        } else if (q.type === "KATEGORI") {
-          const keyArr = q.answer.map(x => x.toUpperCase());
-          if (
-            Array.isArray(ans) &&
-            ans.length === keyArr.length &&
-            keyArr.every((v, i) => (ans[i] || "").toUpperCase() === v)
-          ) {
-            totalBenar++;
-          }
+        } else {
+          soalDenganKunciTidakValid.push(idx + 1);
         }
       });
 
       const pembagi = totalSoal > 0 ? totalSoal : 50;
       const nilaiAkhir = ((totalBenar * 100) / pembagi).toFixed(2);
-
-      localStorage.setItem(`DONE_${currentStudent.nisn}_${currentStudent.mapel}`, "true");
-      localStorage.removeItem(`SESSION_${currentStudent.nisn}_${currentStudent.mapel}`);
+      const proofCode = generateProofCode(currentStudent.nisn, currentStudent.mapel, nilaiAkhir);
 
       const record = {
+        id: `${currentStudent.nisn}_${currentStudent.mapel}`,
+        kodeBukti: proofCode,
         waktu: new Date().toLocaleString("id-ID"),
         nama: currentStudent.nama,
         nisn: currentStudent.nisn,
         mapel: currentStudent.mapel,
         benar: totalBenar,
         total: totalSoal,
-        nilai: nilaiAkhir
+        nilai: nilaiAkhir,
+        synced: false
       };
 
-      const localHistory = JSON.parse(localStorage.getItem("LOCAL_SCORES_HISTORY") || "[]");
-      localHistory.push(record);
-      localStorage.setItem("LOCAL_SCORES_HISTORY", JSON.stringify(localHistory));
+      lastCompletedRecord = record;
 
+      // Simpan rekam nilai lokal sebelum sinkronisasi server (hindari duplikat nisn+mapel)
+      try {
+        const localHistory = JSON.parse(localStorage.getItem("LOCAL_SCORES_HISTORY") || "[]");
+        const existingIdx = localHistory.findIndex(r => r.nisn === record.nisn && r.mapel === record.mapel);
+        if (existingIdx >= 0) {
+          localHistory[existingIdx] = record;
+        } else {
+          localHistory.push(record);
+        }
+        localStorage.setItem("LOCAL_SCORES_HISTORY", JSON.stringify(localHistory));
+        localStorage.setItem(`DONE_${currentStudent.nisn}_${currentStudent.mapel}`, "true");
+        localStorage.removeItem(`SESSION_${currentStudent.nisn}_${currentStudent.mapel}`);
+      } catch (storageError) {
+        alert("Nilai sudah dihitung, tetapi browser gagal menyimpan riwayat lokal. Jangan tutup halaman; salin atau foto Kartu Bukti Ujian di layar.");
+      }
+
+      // Render Halaman Hasil & Kartu Bukti Ujian
       document.getElementById("exam-view").style.display = "none";
       document.getElementById("result-view").style.display = "flex";
       document.getElementById("final-score-text").textContent = nilaiAkhir;
-      document.getElementById("result-student-summary").textContent =
-        `${record.nama} (${record.nisn}) — ${record.mapel}`;
 
-      await sendScoreToGoogleSheets(record);
+      document.getElementById("proof-kode").textContent = proofCode;
+      document.getElementById("proof-nama").textContent = record.nama;
+      document.getElementById("proof-nisn").textContent = record.nisn;
+      document.getElementById("proof-mapel").textContent = record.mapel;
+      document.getElementById("proof-benar").textContent = `${record.benar} / ${record.total} soal`;
+      document.getElementById("proof-nilai").textContent = record.nilai;
+      document.getElementById("proof-waktu").textContent = record.waktu;
+
+      const copyBtn = document.getElementById("btn-copy-proof");
+      copyBtn.textContent = "📋 Salin Bukti Nilai (Untuk Kirim WA jika Sinyal Gangguan)";
+      copyBtn.style.background = "#0284c7";
+
+      if (soalDenganKunciTidakValid.length > 0) {
+        document.getElementById("sync-status-box").innerHTML =
+          `<span class="sync-status" style="background:#fef3c7;color:#92400e;">Peringatan: format kunci jawaban perlu diperiksa pada nomor ${soalDenganKunciTidakValid.join(", ")}.</span><br/>`;
+      } else {
+        document.getElementById("sync-status-box").innerHTML = "";
+      }
+
+      await sendScoreWithRetry(record, true);
     }
 
-    async function sendScoreToGoogleSheets(record) {
+    function copyProofToClipboard() {
+      if (!lastCompletedRecord) return;
+      const r = lastCompletedRecord;
+      const text = [
+        `*BUKTI SELESAI UJIAN SAS I*`,
+        `UPT SD NEGERI SARINGEMBAT 2`,
+        `Kode: ${r.kodeBukti || generateProofCode(r.nisn, r.mapel, r.nilai)}`,
+        `Nama: ${r.nama}`,
+        `NISN: ${r.nisn}`,
+        `Mapel: ${r.mapel}`,
+        `Benar: ${r.benar}/${r.total}`,
+        `Nilai Akhir: *${r.nilai}*`,
+        `Waktu: ${r.waktu}`
+      ].join("\n");
+
+      const btn = document.getElementById("btn-copy-proof");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "✓ Bukti Nilai Tersalin! Silakan Paste di WhatsApp";
+          btn.style.background = "#16a34a";
+        }).catch(() => fallbackCopyText(text, btn));
+      } else {
+        fallbackCopyText(text, btn);
+      }
+    }
+
+    function fallbackCopyText(text, btn) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      btn.textContent = "✓ Bukti Nilai Tersalin! Silakan Paste di WhatsApp";
+      btn.style.background = "#16a34a";
+    }
+
+    /* Kirim Nilai ke Google Sheets dengan Jitter (Anti-Tabrakan) + Auto-Retry */
+    async function postRecordToSheet(url, record) {
+      // Gunakan text/plain agar terhindar dari preflight CORS OPTIONS di Google Apps Script
+      // dan tetap terbaca oleh JSON.parse(e.postData.contents) di Apps Script
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(record)
+        });
+        if (res.ok || res.type === "opaque") {
+          return true;
+        }
+      } catch (e) {
+        // Fallback ke no-cors jika kebijakan browser memblokir baca respons redirect
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(record)
+          });
+          return true;
+        } catch (err2) {
+          return false;
+        }
+      }
+      return false;
+    }
+
+    function markRecordSynced(nisn, mapel, statusBool) {
+      const localHistory = JSON.parse(localStorage.getItem("LOCAL_SCORES_HISTORY") || "[]");
+      let changed = false;
+      localHistory.forEach(item => {
+        if (item.nisn === nisn && item.mapel === mapel) {
+          item.synced = statusBool;
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem("LOCAL_SCORES_HISTORY", JSON.stringify(localHistory));
+      }
+    }
+
+    async function sendScoreWithRetry(record, showUI = true) {
       const statusBox = document.getElementById("sync-status-box");
       const setting = await dbGet("settings", "gsheetUrl");
       const url = setting ? setting.value : "";
 
       if (!url) {
-        statusBox.innerHTML = `<span class="sync-status" style="background:#f1f5f9; color:#475569;">Nilai tersimpan di perangkat.</span>`;
-        return;
+        if (showUI) {
+          statusBox.innerHTML += `<span class="sync-status" style="background:#f1f5f9; color:#475569;">Nilai tersimpan di perangkat (Link Google Sheets belum diatur).</span>`;
+        }
+        return false;
       }
 
-      statusBox.innerHTML = `<span class="sync-status" style="background:#fef3c7; color:#92400e;">Mengirim nilai ke server sekolah...</span>`;
+      if (showUI) {
+        statusBox.innerHTML += `<span id="live-sync-msg" class="sync-status" style="background:#fef3c7; color:#92400e;">Mengirim nilai ke komputer guru...</span>`;
+      }
 
-      try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(record)
-        });
-        statusBox.innerHTML = `<span class="sync-status" style="background:#dcfce7; color:#166534;">✓ Nilai berhasil terkirim ke komputer utama.</span>`;
-      } catch (err) {
-        statusBox.innerHTML = `
-          <span class="sync-status" style="background:#fee2e2; color:#991b1b;">Gagal mengirim nilai (koneksi terputus).</span><br/>
-          <button class="btn-sm" style="background:var(--primary); margin-top:6px;" onclick='sendScoreToGoogleSheets(${JSON.stringify(record)})'>Kirim Ulang Nilai</button>
-        `;
+      // Random jitter 200ms - 1800ms supaya kalau 30 anak klik Selesai bersamaan tidak tabrakan di Google Apps Script
+      const jitterMs = Math.floor(Math.random() * 1600) + 200;
+      await new Promise(r => setTimeout(r, jitterMs));
+
+      const maxAttempts = 3;
+      let success = false;
+
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (!navigator.onLine) break;
+        success = await postRecordToSheet(url, record);
+        if (success) break;
+        await new Promise(r => setTimeout(r, attempt * 1500));
+      }
+
+      const liveMsg = document.getElementById("live-sync-msg");
+      if (success) {
+        markRecordSynced(record.nisn, record.mapel, true);
+        if (showUI && liveMsg) {
+          liveMsg.style.background = "#dcfce7";
+          liveMsg.style.color = "#166534";
+          liveMsg.innerHTML = "✓ Nilai berhasil terkirim & tercatat di komputer guru.";
+        }
+        return true;
+      } else {
+        markRecordSynced(record.nisn, record.mapel, false);
+        if (showUI && liveMsg) {
+          liveMsg.style.background = "#fee2e2";
+          liveMsg.style.color = "#991b1b";
+          liveMsg.innerHTML = `
+            Sinyal terputus, nilai aman tersimpan di HP ini dan akan dikirim otomatis saat sinyal normal.<br/>
+            <button class="btn-sm" style="background:var(--primary); margin-top:6px;" onclick='retrySingleFromResult()'>Coba Kirim Ulang Sekarang</button>
+          `;
+        }
+        return false;
+      }
+    }
+
+    async function retrySingleFromResult() {
+      if (!lastCompletedRecord) return;
+      const liveMsg = document.getElementById("live-sync-msg");
+      if (liveMsg) liveMsg.remove();
+      await sendScoreWithRetry(lastCompletedRecord, true);
+    }
+
+    /* ==================== AUTO-SYNC SAAT HALAMAN DIBUKA (MENARIK NILAI KEMARIN YANG TERTINGGAL) ==================== */
+    async function autoSyncPendingScores() {
+      const setting = await dbGet("settings", "gsheetUrl");
+      const url = setting ? setting.value : "";
+      if (!url || !navigator.onLine) return;
+
+      const localHistory = JSON.parse(localStorage.getItem("LOCAL_SCORES_HISTORY") || "[]");
+      if (localHistory.length === 0) return;
+
+      // Cari nilai yang belum synced (termasuk data lama dari versi web sebelumnya yang belum punya properti `synced`)
+      const unsynced = localHistory.filter(r => r.synced !== true);
+      if (unsynced.length === 0) return;
+
+      const badge = document.getElementById("auto-sync-indicator");
+      if (badge) {
+        badge.style.display = "inline-block";
+        badge.style.background = "#fef3c7";
+        badge.style.color = "#92400e";
+        badge.textContent = `⏳ Menyinkronkan ${unsynced.length} nilai tersimpan ke server...`;
+      }
+
+      let syncedCount = 0;
+      for (const rec of unsynced) {
+        const ok = await postRecordToSheet(url, rec);
+        if (ok) {
+          markRecordSynced(rec.nisn, rec.mapel, true);
+          syncedCount++;
+        }
+        await new Promise(r => setTimeout(r, 600));
+      }
+
+      if (badge) {
+        if (syncedCount === unsynced.length) {
+          badge.style.background = "#dcfce7";
+          badge.style.color = "#166534";
+          badge.textContent = `✓ ${syncedCount} nilai cadangan berhasil disinkronkan ke server`;
+          setTimeout(() => { badge.style.display = "none"; }, 6000);
+        } else {
+          badge.style.background = "#fee2e2";
+          badge.style.color = "#991b1b";
+          badge.textContent = `⚠ ${unsynced.length - syncedCount} nilai menunggu koneksi internet`;
+        }
       }
     }
 
@@ -1436,6 +1745,7 @@
       document.getElementById("input-nisn").value = "";
       document.getElementById("input-token").value = "";
       window.scrollTo(0, 0);
+      autoSyncPendingScores();
     }
 
     /* ==================== PANEL ADMIN (PASSWORD: AHMADANS) ==================== */
@@ -1526,6 +1836,50 @@
       }
     }
 
+    /* ==================== KOMPRESI GAMBAR OTOMATIS SAAT IMPORT WORD ==================== */
+    function compressBase64Image(dataUrl, maxWidth = 650, quality = 0.78) {
+      return new Promise((resolve) => {
+        if (!dataUrl.startsWith("data:image/")) return resolve(dataUrl);
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w <= maxWidth && dataUrl.length < 120000) {
+            return resolve(dataUrl);
+          }
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function compressImagesInHtml(htmlStr) {
+      if (!htmlStr || !htmlStr.includes("<img")) return htmlStr;
+      const div = document.createElement("div");
+      div.innerHTML = htmlStr;
+      const imgs = div.querySelectorAll("img");
+      for (const img of imgs) {
+        const src = img.getAttribute("src") || "";
+        if (src.startsWith("data:image/")) {
+          const compressed = await compressBase64Image(src);
+          img.setAttribute("src", compressed);
+        }
+      }
+      return div.innerHTML;
+    }
+
     /* ==================== PARSER FILE WORD (.DOCX) CERDAS ==================== */
     async function handleWordUpload(event, mapel) {
       const file = event.target.files[0];
@@ -1534,7 +1888,7 @@
       try {
         const arrayBuffer = await file.arrayBuffer();
         const result = await mammoth.convertToHtml({ arrayBuffer });
-        const rawHtml = result.value;
+        const rawHtml = await compressImagesInHtml(result.value);
 
         const parsedQuestions = parseHtmlToQuestions(rawHtml);
         if (parsedQuestions.length === 0) {
@@ -1851,7 +2205,8 @@
 
     async function loadAdminScores() {
       const tbody = document.getElementById("admin-scores-tbody");
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Memuat data nilai...</td></tr>`;
+      const logBox = document.getElementById("admin-sync-log");
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Memuat data nilai...</td></tr>`;
 
       const localScores = JSON.parse(localStorage.getItem("LOCAL_SCORES_HISTORY") || "[]");
       let remoteScores = [];
@@ -1864,10 +2219,23 @@
         } catch (e) {}
       }
 
-      cachedAdminScores = remoteScores.length > 0 ? remoteScores : localScores;
+      // Gabungkan data server dan backup lokal tanpa duplikat (NISN + Mapel)
+      const mergedMap = new Map();
+      remoteScores.forEach(r => {
+        mergedMap.set(`${r.nisn}_${r.mapel}`, { ...r, synced: true });
+      });
+      localScores.forEach(r => {
+        const key = `${r.nisn}_${r.mapel}`;
+        if (!mergedMap.has(key)) {
+          mergedMap.set(key, { ...r, synced: r.synced === true });
+        }
+      });
+
+      cachedAdminScores = Array.from(mergedMap.values());
+      logBox.textContent = `Total data tampil: ${cachedAdminScores.length} (Server: ${remoteScores.length} | Backup Lokal Perangkat Ini: ${localScores.length})`;
 
       if (cachedAdminScores.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Belum ada data nilai siswa yang masuk.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Belum ada data nilai siswa yang masuk.</td></tr>`;
         return;
       }
 
@@ -1879,8 +2247,41 @@
           <td>${row.mapel}</td>
           <td>${row.benar} / ${row.total || 50}</td>
           <td><strong>${Number(row.nilai).toFixed(2)}</strong></td>
+          <td>${row.synced ? `<span class="badge-ok">Tersinkron</span>` : `<span class="badge-empty">Lokal Saja</span>`}</td>
         </tr>
       `).join("");
+    }
+
+    async function forcePushAllLocalScores() {
+      const logBox = document.getElementById("admin-sync-log");
+      const setting = await dbGet("settings", "gsheetUrl");
+      const url = setting ? setting.value : "";
+
+      if (!url) {
+        alert("Link Google Sheets belum diatur pada Tab 2!");
+        return;
+      }
+
+      const localScores = JSON.parse(localStorage.getItem("LOCAL_SCORES_HISTORY") || "[]");
+      if (localScores.length === 0) {
+        alert("Tidak ada riwayat nilai lokal di perangkat ini.");
+        return;
+      }
+
+      logBox.textContent = `Mengirim ${localScores.length} data backup lokal ke Google Sheets...`;
+      let okCount = 0;
+
+      for (const rec of localScores) {
+        const ok = await postRecordToSheet(url, rec);
+        if (ok) {
+          markRecordSynced(rec.nisn, rec.mapel, true);
+          okCount++;
+        }
+        await new Promise(r => setTimeout(r, 700));
+      }
+
+      alert(`Selesai! ${okCount} dari ${localScores.length} data nilai lokal berhasil dikirim ulang ke Google Sheets.`);
+      loadAdminScores();
     }
 
     function downloadScoresExcel() {
